@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { ExamButton } from "@/components/exam/ExamButton";
 import { ExamInstructionRow } from "@/components/exam/ExamInstructionRow";
 import { ExamShell } from "@/components/exam/ExamShell";
@@ -42,13 +42,18 @@ export type MockTestFullCompleteScreenProps = {
   title: string;
   metaText?: string;
   exitHref?: string;
+  revision?: string;
+  reviewAction?: ReactNode;
 };
 
 export function MockTestFullCompleteScreen({
   title,
   metaText,
   exitHref = MOCK_TEST_1_HUB_PATH,
+  revision = "",
+  reviewAction,
 }: MockTestFullCompleteScreenProps) {
+  // Read on every render, so a new revision picks up fresh results.
   const sections = useSyncExternalStore(
     subscribeToFullResults,
     readFullResultSections,
@@ -57,7 +62,7 @@ export function MockTestFullCompleteScreen({
 
   useEffect(() => {
     markMockTestFullRunComplete();
-  }, []);
+  }, [revision]);
 
   return (
     <ExamShell
@@ -73,6 +78,8 @@ export function MockTestFullCompleteScreen({
             heading="Mock Test 1 complete"
             text="You finished all four sections in one run. Section results from this visit are summarized below."
           />
+
+          {reviewAction}
 
           {sections.length > 0 ? (
             <ul className={examText.muted}>

@@ -39,6 +39,7 @@ import type { ListeningSectionInstructionContent } from "@/features/exam-engine/
 export type ListeningSectionInstructionScreenProps = {
   content: ListeningSectionInstructionContent;
   metaText?: string;
+  timerScreenKey?: string;
   onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
@@ -50,6 +51,7 @@ export type ListeningSectionInstructionScreenProps = {
 export function ListeningSectionInstructionScreen({
   content,
   metaText,
+  timerScreenKey,
   onTimeExpire,
   onNext,
   onBack,
@@ -67,7 +69,7 @@ export function ListeningSectionInstructionScreen({
       timerSlot={
         onTimeExpire ? (
           <ExamInstructionCountdown
-            screenKey={`${content.title}-instructions`}
+            screenKey={timerScreenKey ?? `${content.title}-instructions`}
             onExpire={onTimeExpire}
           />
         ) : undefined

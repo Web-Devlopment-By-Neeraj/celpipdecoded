@@ -43,3 +43,41 @@ export const MOCK_TEST_1_SECTION_BUTTONS: readonly {
 export const MOCK_TEST_1_FULL_MOCK_LABEL = "Full mock test";
 
 export const MOCK_TEST_1_FULL_MOCK_HREF = MOCK_TEST_1_FULL_MOCK_START_PATH;
+
+export type MockStartOption = {
+  key: "full" | MockTestSectionKey;
+  label: string;
+  detail: string;
+  pace: "real" | "own";
+  // Null when the option is not part of this test.
+  href: string | null;
+};
+
+const SECTION_START_DETAILS: Record<MockTestSectionKey, string> = {
+  listening: "6 parts · pause and replay",
+  reading: "4 parts · take the time you need",
+  writing: "2 tasks · AI evaluation",
+  speaking: "8 tasks · AI evaluation",
+};
+
+export function mockStartOptions(
+  fullHref: string | null,
+  sectionHref: (key: MockTestSectionKey) => string | null,
+): MockStartOption[] {
+  return [
+    {
+      key: "full",
+      label: MOCK_TEST_1_FULL_MOCK_LABEL,
+      detail: "All four sections · about 2 h 40 min · timed",
+      pace: "real",
+      href: fullHref,
+    },
+    ...MOCK_TEST_1_SECTION_BUTTONS.map((section) => ({
+      key: section.key,
+      label: section.label,
+      detail: SECTION_START_DETAILS[section.key],
+      pace: "own" as const,
+      href: sectionHref(section.key),
+    })),
+  ];
+}

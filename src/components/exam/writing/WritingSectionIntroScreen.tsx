@@ -35,6 +35,7 @@ export type WritingSectionIntroScreenProps = {
   content: WritingSectionContent;
   copy?: WritingMockCopy;
   metaText?: string;
+  timerScreenKey?: string;
   onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
@@ -46,6 +47,7 @@ export type WritingSectionIntroScreenProps = {
 export function WritingSectionIntroScreen({
   content,
   metaText,
+  timerScreenKey,
   onTimeExpire,
   onNext,
   onBack,
@@ -65,7 +67,7 @@ export function WritingSectionIntroScreen({
       timerSlot={
         onTimeExpire ? (
           <ExamInstructionCountdown
-            screenKey={`${screen.title}-instructions`}
+            screenKey={timerScreenKey ?? `${screen.title}-instructions`}
             onExpire={onTimeExpire}
           />
         ) : undefined

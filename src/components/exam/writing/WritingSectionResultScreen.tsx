@@ -60,6 +60,7 @@ export type WritingSectionResultScreenProps = {
   leaveLabel?: string;
   continueHref?: string;
   continueLabel?: string;
+  onContinue?: () => void;
   copy?: WritingMockCopy;
   metaText?: string;
   onBack?: () => void;
@@ -75,6 +76,7 @@ export function WritingSectionResultScreen({
   leaveLabel,
   continueHref,
   continueLabel,
+  onContinue,
   copy = writingMockCopy,
   metaText,
   onBack,
@@ -129,7 +131,16 @@ export function WritingSectionResultScreen({
           </div>
 
           <div className={examScreenBody.actions}>
-            {continueHref ? (
+            {onContinue ? (
+              <ExamButton
+                variant="primary"
+                size="md"
+                onClick={onContinue}
+                uppercase={false}
+              >
+                {continueLabel ?? "Continue"}
+              </ExamButton>
+            ) : continueHref ? (
               <ExamButton
                 variant="primary"
                 size="md"
@@ -140,7 +151,7 @@ export function WritingSectionResultScreen({
               </ExamButton>
             ) : null}
             <ExamButton
-              variant={continueHref ? "secondary" : "primary"}
+              variant={continueHref || onContinue ? "secondary" : "primary"}
               size="md"
               href={dashboardHref}
               uppercase={false}

@@ -48,6 +48,7 @@ export type ReadingPartIntroScreenProps = {
   // Quiet note under the instruction list. Defaults to the part wording.
   noticeText?: string;
   metaText?: string;
+  timerScreenKey?: string;
   onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
@@ -58,6 +59,7 @@ export function ReadingPartIntroScreen({
   content,
   noticeText = readingCopy.partIntroNotice,
   metaText,
+  timerScreenKey,
   onTimeExpire,
   onNext,
   onBack,
@@ -73,7 +75,7 @@ export function ReadingPartIntroScreen({
       timerSlot={
         onTimeExpire ? (
           <ExamInstructionCountdown
-            screenKey={`${content.title}-instructions`}
+            screenKey={timerScreenKey ?? `${content.title}-part-instructions`}
             onExpire={onTimeExpire}
           />
         ) : undefined

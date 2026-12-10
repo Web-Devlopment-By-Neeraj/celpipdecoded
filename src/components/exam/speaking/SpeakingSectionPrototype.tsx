@@ -5,6 +5,7 @@ import {
   MockTestTimeUpToast,
   useMockTestTimeUpToast,
 } from "../player/MockTestTimeUpToast";
+import { SpeakingAiReviewButton } from "./SpeakingAiReviewButton";
 import { SpeakingEvaluationErrorScreen } from "./SpeakingEvaluationErrorScreen";
 import { SpeakingEvaluationProcessingScreen } from "./SpeakingEvaluationProcessingScreen";
 import { SpeakingSectionCompleteScreen } from "./SpeakingSectionCompleteScreen";
@@ -54,11 +55,11 @@ import {
   type MockTestPlayerContext,
 } from "@/features/mock-tests/mock-test-flow";
 import { seedExamTimerResume } from "@/features/exam-engine/exam-timer-resume";
-import { recordMockSectionResultAction } from "@/app/dashboard/mock-tests/run-actions";
 import { MockSaveStatusProvider } from "../player/MockSaveStatusBadge";
 import {
   mockDraftStorageKey,
   mockRunIdentity,
+  recordMockSectionResult,
   useMockSectionDraft,
 } from "@/features/mock-tests/mock-draft";
 import type { MockSectionDraft } from "@/features/mock-tests/mock-run";
@@ -233,6 +234,7 @@ export type SpeakingSectionPrototypeProps = {
   enableReview?: boolean;
   mockTestContext?: MockTestPlayerContext;
   savedDraft?: MockSectionDraft | null;
+  startFresh?: boolean;
 };
 
 export function SpeakingSectionPrototype({
@@ -242,24 +244,30 @@ export function SpeakingSectionPrototype({
   enableReview = true,
   mockTestContext,
   savedDraft = null,
+  startFresh = false,
 }: SpeakingSectionPrototypeProps) {
   const leaveHref = mockTestContext?.exitHref ?? dashboardHref ?? "/dashboard";
   const leaveLabel = mockTestContext ? "Back to mock test" : undefined;
   const screens = useMemo(() => buildSpeakingSectionFlow(content), [content]);
 
-  if (typeof window !== "undefined" && savedDraft?.timer) {
+  if (typeof window !== "undefined" && !startFresh && savedDraft?.timer) {
     seedExamTimerResume(savedDraft.timer);
   }
 
-  const [screenIndex, setScreenIndex] = useState(savedDraft?.screenIndex ?? 0);
+  const [screenIndex, setScreenIndex] = useState(
+    startFresh ? 0 : (savedDraft?.screenIndex ?? 0),
+  );
   const [responses, setResponses] = useState<SpeakingResponseMap>({});
   // The Task 5 choices, and what would be the other tasks' if any of them
   // ever offered one (SPEAKING-05A).
   const [choices, setChoices] = useState<SpeakingChoiceMap>(
-    (savedDraft?.choices as SpeakingChoiceMap | undefined) ?? {},
+    startFresh
+      ? {}
+      : ((savedDraft?.choices as SpeakingChoiceMap | undefined) ?? {}),
   );
   const [review, setReview] = useState<ReviewState>({ status: "idle" });
   const [showFullMockComplete, setShowFullMockComplete] = useState(false);
+  const [hideReviewOnSummary, setHideReviewOnSummary] = useState(false);
 
   const saveStatus = useMockSectionDraft(
     mockDraftStorageKey(mockTestContext, "speaking"),
@@ -280,6 +288,7 @@ export function SpeakingSectionPrototype({
     {
       serverDraft: savedDraft,
       run: mockRunIdentity(mockTestContext, "speaking"),
+      startFresh,
     },
   );
 
@@ -313,7 +322,7 @@ export function SpeakingSectionPrototype({
 
     recordedResult.current = true;
     const summary = summarizeSpeakingSection(content, responses);
-    void recordMockSectionResultAction({
+    void recordMockSectionResult({
       ...mockRunIdentity(mockTestContext, "speaking"),
       screenIndex,
       summary: {
@@ -331,21 +340,6 @@ export function SpeakingSectionPrototype({
       screenIndex,
       mockTestContext?.flow,
     );
-
-    if (
-      mockTestContext?.flow === "full" &&
-      mockTestContext.isLastSectionInFullMock &&
-      screens[nextIndex]?.kind === "section-complete"
-    ) {
-      const tasks = summarizeSpeakingSection(content, responses);
-      appendMockTestFullSectionResult({
-        label: "Speaking",
-        detail: `${tasks.filter((task) => task.recorded).length}/${tasks.length} tasks recorded`,
-      });
-      dismissTimeUp();
-      setShowFullMockComplete(true);
-      return;
-    }
 
     dismissTimeUp();
     setScreenIndex(nextIndex);
@@ -529,12 +523,21 @@ export function SpeakingSectionPrototype({
       (screen?.kind === "section-intro" || screen?.kind === "section-video"),
   );
 
-  const finishFullMockTest = () => {
+  const speakingResultDetail = () => {
     const tasks = summarizeSpeakingSection(content, responses);
+    const recorded = `${tasks.filter((task) => task.recorded).length}/${tasks.length} tasks recorded`;
+    if (review.status === "ready") {
+      return `${review.evaluation.overallEstimatedLevel} · ${recorded}`;
+    }
+    return recorded;
+  };
+
+  const finishFullMockTest = () => {
     appendMockTestFullSectionResult({
       label: "Speaking",
-      detail: `${tasks.filter((task) => task.recorded).length}/${tasks.length} tasks recorded`,
+      detail: speakingResultDetail(),
     });
+    setHideReviewOnSummary(true);
     setShowFullMockComplete(true);
   };
 
@@ -546,11 +549,29 @@ export function SpeakingSectionPrototype({
   //
   // Wrapped in a function so the whole flow can be given one key below.
   const renderCurrentScreen = () => {
-    if (showFullMockComplete) {
+    const showSavedReview =
+      review.status === "ready" &&
+      !(showFullMockComplete && hideReviewOnSummary);
+
+    if (showFullMockComplete && !showSavedReview && review.status !== "working" && review.status !== "failed") {
+      const tasks = summarizeSpeakingSection(content, responses);
       return (
         <MockTestFullCompleteScreen
           title={content.title}
           exitHref={mockTestContext?.exitHref}
+          revision={speakingResultDetail()}
+          reviewAction={
+            enableReview ? (
+              <SpeakingAiReviewButton
+                onSubmit={() => {
+                  setHideReviewOnSummary(false);
+                  void requestReview();
+                }}
+                noRecordings={tasks.every((task) => !task.recorded)}
+                copy={copy}
+              />
+            ) : undefined
+          }
         />
       );
     }
@@ -708,9 +729,8 @@ export function SpeakingSectionPrototype({
           content={content}
           copy={copy}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={screen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={exitBack.showBack || showBack}
@@ -815,11 +835,28 @@ export function SpeakingSectionPrototype({
           dashboardHref={leaveHref}
           leaveLabel={leaveLabel}
           copy={copy}
-          continueHref={MOCK_TEST_2_HUB_PATH}
-          continueLabel="Go to Mock Test 2"
+          continueHref={
+            mockTestContext?.isLastSectionInFullMock
+              ? undefined
+              : MOCK_TEST_2_HUB_PATH
+          }
+          continueLabel={
+            mockTestContext?.isLastSectionInFullMock
+              ? "Finish full mock test"
+              : "Go to Mock Test 2"
+          }
+          onContinue={
+            mockTestContext?.isLastSectionInFullMock
+              ? finishFullMockTest
+              : undefined
+          }
           metaText={metaText}
-          onBack={goBack}
-          showBack={showBack}
+          onBack={
+            showFullMockComplete
+              ? () => setHideReviewOnSummary(true)
+              : goBack
+          }
+          showBack={showBack || showFullMockComplete}
         />
       );
     }
@@ -831,7 +868,11 @@ export function SpeakingSectionPrototype({
         dashboardHref={leaveHref}
         leaveLabel={leaveLabel}
         copy={copy}
-        continueHref={MOCK_TEST_2_HUB_PATH}
+        continueHref={
+          mockTestContext?.isLastSectionInFullMock
+            ? undefined
+            : MOCK_TEST_2_HUB_PATH
+        }
         continueLabel="Go to Mock Test 2"
         onRestart={restart}
         // The review block is drawn only where the review is enabled, so

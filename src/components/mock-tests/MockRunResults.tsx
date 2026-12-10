@@ -7,6 +7,7 @@ import {
   sectionLabel,
   type MockRunView,
 } from "@/features/mock-tests/mock-run";
+import { mockHubProgress } from "@/features/mock-tests/mock-hub-progress";
 
 export function MockRunResults({
   slug,
@@ -20,9 +21,7 @@ export function MockRunResults({
   const submitted = runs.filter(
     (run) => run.slug === slug && run.status === "submitted",
   );
-  const open = runs.find(
-    (run) => run.slug === slug && run.status === "in_progress",
-  );
+  const { openRun: open } = mockHubProgress(runs, slug);
 
   return (
     <div className="w-full">

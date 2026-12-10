@@ -9,6 +9,7 @@ import { mockTest1ListeningSection } from "@/features/exam-engine/mock-tests/moc
 import { markListeningSection } from "./actions";
 import {
   buildMockTestPlayerContext,
+  parseFreshStart,
   parseMockTestFlowMode,
 } from "@/features/mock-tests/mock-test-flow";
 import { loadOpenMockDraft } from "@/features/mock-tests/mock-run-store";
@@ -97,12 +98,15 @@ export default async function MockTest1ListeningSectionPage({
   const learnerContent = withoutListeningSectionAnswerKeys(
     mockTest1ListeningSection,
   );
-  const savedDraft = await loadOpenMockDraft(
-    user.id,
-    "mock-test-1",
-    mockTestContext.flow,
-    "listening",
-  );
+  const startFresh = parseFreshStart(params);
+  const savedDraft = startFresh
+    ? null
+    : await loadOpenMockDraft(
+        user.id,
+        "mock-test-1",
+        mockTestContext.flow,
+        "listening",
+      );
 
   return (
     <ExamModeViewport label={listeningCopy.fullSectionCardTitle}>
@@ -111,6 +115,7 @@ export default async function MockTest1ListeningSectionPage({
         markAnswers={markListeningSection}
         mockTestContext={mockTestContext}
         savedDraft={savedDraft}
+        startFresh={startFresh}
       />
     </ExamModeViewport>
   );

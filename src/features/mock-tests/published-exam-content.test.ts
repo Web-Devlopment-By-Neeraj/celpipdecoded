@@ -147,7 +147,7 @@ describe("published exam content", () => {
     });
 
     expect(context.nextSection?.href).toBe(
-      "/dashboard/mock-tests/mock-test-2?flow=full&section=writing",
+      "/dashboard/mock-tests/mock-test-2?flow=full&section=writing&fresh=1",
     );
     expect(context.exitHref).toBe("/dashboard/mock-tests/mock-test-2");
     expect(context.isLastSectionInFullMock).toBe(false);

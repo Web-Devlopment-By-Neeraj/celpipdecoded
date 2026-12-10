@@ -20,6 +20,7 @@ import {
   buildPublishedSpeakingContent,
   buildPublishedWritingContent,
 } from "@/features/mock-tests/published-exam-content";
+import { withFreshStart } from "@/features/mock-tests/mock-test-flow";
 import {
   learnerMockPath,
   type LearnerMockTest,
@@ -40,11 +41,13 @@ export async function PublishedExamSection({
   section,
   mode,
   savedDraft = null,
+  startFresh = false,
 }: {
   test: LearnerMockTest;
   section: SectionType;
   mode: "section" | "full";
   savedDraft?: MockSectionDraft | null;
+  startFresh?: boolean;
 }) {
   const present = test.sections.map((item) => item.sectionType);
   const mockTestContext = buildPublishedPlayerContext({
@@ -75,6 +78,7 @@ export async function PublishedExamSection({
           copy={buildListeningSectionCopy({ testLabel: test.title })}
           mockTestContext={mockTestContext}
           savedDraft={savedDraft}
+          startFresh={startFresh}
         />
       </ExamModeViewport>
     );
@@ -101,6 +105,7 @@ export async function PublishedExamSection({
           dashboardHref={`/dashboard/mock-tests/${test.slug}`}
           mockTestContext={mockTestContext}
           savedDraft={savedDraft}
+          startFresh={startFresh}
         />
       </ExamModeViewport>
     );
@@ -121,6 +126,7 @@ export async function PublishedExamSection({
           dashboardHref={`/dashboard/mock-tests/${test.slug}`}
           mockTestContext={mockTestContext}
           savedDraft={savedDraft}
+          startFresh={startFresh}
         />
       </ExamModeViewport>
     );
@@ -141,6 +147,7 @@ export async function PublishedExamSection({
         enableReview={false}
         mockTestContext={mockTestContext}
         savedDraft={savedDraft}
+        startFresh={startFresh}
       />
     </ExamModeViewport>
   );
@@ -163,10 +170,12 @@ export function PublishedOverviewVideo({
         videoSrc={video.src}
         description={video.description}
         helperText="This overview is the same video on every practice test."
-        nextHref={learnerMockPath(test.slug, {
-          section: nextSection,
-          flow: "full",
-        })}
+        nextHref={withFreshStart(
+          learnerMockPath(test.slug, {
+            section: nextSection,
+            flow: "full",
+          }),
+        )}
         nextLabel="Start"
         showBack
         backHref={`/dashboard/mock-tests/${test.slug}`}

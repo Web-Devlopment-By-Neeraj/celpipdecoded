@@ -55,6 +55,7 @@ export type ListeningPartIntroScreenProps = {
   // usual three.
   details?: ExamSectionIntroDetail[];
   metaText?: string;
+  timerScreenKey?: string;
   onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
@@ -64,6 +65,7 @@ export type ListeningPartIntroScreenProps = {
 export function ListeningPartIntroScreen({
   content,
   metaText,
+  timerScreenKey,
   onTimeExpire,
   onNext,
   onBack,
@@ -79,7 +81,7 @@ export function ListeningPartIntroScreen({
       timerSlot={
         onTimeExpire ? (
           <ExamInstructionCountdown
-            screenKey={`${content.title}-instructions`}
+            screenKey={timerScreenKey ?? `${content.title}-part-instructions`}
             onExpire={onTimeExpire}
           />
         ) : undefined

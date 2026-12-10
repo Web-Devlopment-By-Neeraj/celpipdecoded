@@ -11,6 +11,7 @@ import {
 
 export const MOCK_TEST_FLOW_QUERY = "flow";
 export const MOCK_TEST_FULL_FLOW_VALUE = "full";
+export const MOCK_TEST_FRESH_QUERY = "fresh";
 
 export const MOCK_TEST_FULL_PREP_SECONDS = 0;
 
@@ -62,6 +63,21 @@ export function withMockTestFlowQuery(
   return `${path}${join}${MOCK_TEST_FLOW_QUERY}=${MOCK_TEST_FULL_FLOW_VALUE}`;
 }
 
+// A full-mock handoff should open the next section on its instruction
+// screen, not on a screen saved from an earlier visit.
+export function withFreshStart(path: string): string {
+  const join = path.includes("?") ? "&" : "?";
+  return `${path}${join}${MOCK_TEST_FRESH_QUERY}=1`;
+}
+
+export function parseFreshStart(
+  searchParams: Record<string, string | string[] | undefined> | undefined,
+): boolean {
+  const raw = searchParams?.[MOCK_TEST_FRESH_QUERY];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === "1";
+}
+
 export function sectionPath(
   slug: MockTestSectionSlug,
   mode: MockTestFlowMode = "section",
@@ -105,7 +121,7 @@ export function buildMockTestPlayerContext(
     nextSection: nextSlug
       ? {
           slug: nextSlug,
-          href: sectionPath(nextSlug, "full"),
+          href: withFreshStart(sectionPath(nextSlug, "full")),
           label: SECTION_LABELS[nextSlug],
         }
       : undefined,
@@ -146,7 +162,15 @@ export function appendMockTestFullSectionResult(
 ): void {
   if (typeof window === "undefined") return;
   const current = readMockTestFullResults();
-  const sections = [...current.sections, entry];
+  const existing = current.sections.findIndex(
+    (section) => section.label === entry.label,
+  );
+  const sections =
+    existing >= 0
+      ? current.sections.map((section, index) =>
+          index === existing ? entry : section,
+        )
+      : [...current.sections, entry];
   window.sessionStorage.setItem(
     MOCK_TEST_1_FULL_RESULTS_STORAGE_KEY,
     JSON.stringify({

@@ -185,17 +185,45 @@ export async function recordMockSectionResult(input: {
 }): Promise<boolean> {
   try {
     const supabase = getSupabaseAdmin();
+    const now = new Date().toISOString();
+    const result = {
+      status: "submitted",
+      screen_index: input.screenIndex,
+      summary: input.summary,
+      timer_key: null,
+      timer_remaining_seconds: null,
+      timer_saved_at: null,
+      updated_at: now,
+      submitted_at: now,
+    };
+
+    // Close the open draft for this section so it stops showing as
+    // resumable and the next attempt starts clean.
+    const open = await supabase
+      .from("learner_mock_runs")
+      .select("id")
+      .eq("user_id", input.userId)
+      .eq("slug", input.slug)
+      .eq("mode", input.mode)
+      .eq("section", input.section)
+      .eq("status", "in_progress")
+      .maybeSingle();
+
+    if (open.data?.id) {
+      const { error } = await supabase
+        .from("learner_mock_runs")
+        .update(result)
+        .eq("id", open.data.id);
+      return !error;
+    }
+
     const { error } = await supabase.from("learner_mock_runs").insert({
+      ...result,
       user_id: input.userId,
       slug: input.slug,
       mode: input.mode,
       section: input.section,
-      status: "submitted",
-      screen_index: input.screenIndex,
       payload: {},
-      summary: input.summary,
-      updated_at: new Date().toISOString(),
-      submitted_at: new Date().toISOString(),
     });
     return !error;
   } catch (error) {

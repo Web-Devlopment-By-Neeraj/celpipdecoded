@@ -9,11 +9,11 @@ import {
   type MockTestPlayerContext,
 } from "@/features/mock-tests/mock-test-flow";
 import { seedExamTimerResume } from "@/features/exam-engine/exam-timer-resume";
-import { recordMockSectionResultAction } from "@/app/dashboard/mock-tests/run-actions";
 import { MockSaveStatusProvider } from "../player/MockSaveStatusBadge";
 import {
   mockDraftStorageKey,
   mockRunIdentity,
+  recordMockSectionResult,
   useMockSectionDraft,
 } from "@/features/mock-tests/mock-draft";
 import type { MockSectionDraft } from "@/features/mock-tests/mock-run";
@@ -165,6 +165,7 @@ export type ReadingSectionPrototypeProps = {
   dashboardHref?: string;
   mockTestContext?: MockTestPlayerContext;
   savedDraft?: MockSectionDraft | null;
+  startFresh?: boolean;
 };
 
 export function ReadingSectionPrototype({
@@ -174,21 +175,25 @@ export function ReadingSectionPrototype({
   dashboardHref,
   mockTestContext,
   savedDraft = null,
+  startFresh = false,
 }: ReadingSectionPrototypeProps) {
   const leaveHref = mockTestContext?.exitHref ?? dashboardHref ?? "/dashboard";
   const leaveLabel = mockTestContext ? "Back to mock test" : undefined;
   const screens = useMemo(() => buildReadingSectionFlow(content), [content]);
 
-  if (typeof window !== "undefined" && savedDraft?.timer) {
+  if (typeof window !== "undefined" && !startFresh && savedDraft?.timer) {
     seedExamTimerResume(savedDraft.timer);
   }
 
-  const [screenIndex, setScreenIndex] = useState(savedDraft?.screenIndex ?? 0);
+  const [screenIndex, setScreenIndex] = useState(
+    startFresh ? 0 : (savedDraft?.screenIndex ?? 0),
+  );
   const [answers, setAnswers] = useState<ReadingSectionAnswerMap>(
-    savedDraft?.answers ?? {},
+    startFresh ? {} : (savedDraft?.answers ?? {}),
   );
   const [marking, setMarking] = useState<MarkingState>({ status: "idle" });
   const [sectionBridgeOpen, setSectionBridgeOpen] = useState(false);
+  const [fullMockScoreSaved, setFullMockScoreSaved] = useState(false);
 
   const saveStatus = useMockSectionDraft(
     mockDraftStorageKey(mockTestContext, "reading"),
@@ -209,6 +214,7 @@ export function ReadingSectionPrototype({
     {
       serverDraft: savedDraft,
       run: mockRunIdentity(mockTestContext, "reading"),
+      startFresh,
     },
   );
 
@@ -279,6 +285,7 @@ export function ReadingSectionPrototype({
           : ""
       }`,
     });
+    setFullMockScoreSaved(true);
   }, [sectionBridgeOpen, marking]);
 
   useEffect(() => {
@@ -288,7 +295,7 @@ export function ReadingSectionPrototype({
 
     recordedResult.current = true;
     const summary = marking.marked.summary;
-    void recordMockSectionResultAction({
+    void recordMockSectionResult({
       ...mockRunIdentity(mockTestContext, "reading"),
       screenIndex,
       summary: {
@@ -432,9 +439,8 @@ export function ReadingSectionPrototype({
           // part, and neither is true on this surface.
           noticeText={copy.partIntroNotice}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={partScreen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={showBack}
@@ -503,6 +509,12 @@ export function ReadingSectionPrototype({
       mockTestContext?.flow === "full" &&
       mockTestContext.nextSection
     ) {
+      if (!fullMockScoreSaved) {
+        return renderMarkingScreen(
+          formatReadingSectionMeta(screenIndex + 1, totalScreens),
+        );
+      }
+
       return (
         <MockTestSectionPrepScreen
           title={content.title}
@@ -526,9 +538,8 @@ export function ReadingSectionPrototype({
           content={content}
           copy={copy}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={screen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={exitBack.showBack || showBack}

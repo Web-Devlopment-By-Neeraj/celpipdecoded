@@ -38,6 +38,7 @@ export type SpeakingSectionIntroScreenProps = {
   content: SpeakingSectionContent;
   copy?: SpeakingMockCopy;
   metaText?: string;
+  timerScreenKey?: string;
   onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
@@ -49,6 +50,7 @@ export type SpeakingSectionIntroScreenProps = {
 export function SpeakingSectionIntroScreen({
   content,
   metaText,
+  timerScreenKey,
   onTimeExpire,
   onNext,
   onBack,
@@ -68,7 +70,7 @@ export function SpeakingSectionIntroScreen({
       timerSlot={
         onTimeExpire ? (
           <ExamInstructionCountdown
-            screenKey={`${screen.title}-instructions`}
+            screenKey={timerScreenKey ?? `${screen.title}-instructions`}
             onExpire={onTimeExpire}
           />
         ) : undefined

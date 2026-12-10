@@ -16,7 +16,10 @@ import type { ListeningSectionContent } from "@/features/exam-engine/listening-s
 import type { ReadingSectionContent } from "@/features/exam-engine/reading-section-types";
 import type { SpeakingSectionContent } from "@/features/exam-engine/speaking-mock-types";
 import type { WritingSectionContent } from "@/features/exam-engine/writing-mock-types";
-import type { MockTestPlayerContext } from "@/features/mock-tests/mock-test-flow";
+import {
+  withFreshStart,
+  type MockTestPlayerContext,
+} from "@/features/mock-tests/mock-test-flow";
 import {
   learnerMockPath,
   type LearnerMockPart,
@@ -408,7 +411,9 @@ export function buildPublishedPlayerContext(input: {
     nextSection: next
       ? {
           slug: next,
-          href: learnerMockPath(input.slug, { section: next, flow: "full" }),
+          href: withFreshStart(
+            learnerMockPath(input.slug, { section: next, flow: "full" }),
+          ),
           label: SECTION_TYPE_LABELS[next],
         }
       : undefined,

@@ -66,11 +66,11 @@ import {
   type MockTestPlayerContext,
 } from "@/features/mock-tests/mock-test-flow";
 import { seedExamTimerResume } from "@/features/exam-engine/exam-timer-resume";
-import { recordMockSectionResultAction } from "@/app/dashboard/mock-tests/run-actions";
 import { MockSaveStatusProvider } from "../player/MockSaveStatusBadge";
 import {
   mockDraftStorageKey,
   mockRunIdentity,
+  recordMockSectionResult,
   useMockSectionDraft,
 } from "@/features/mock-tests/mock-draft";
 import type { MockSectionDraft } from "@/features/mock-tests/mock-run";
@@ -194,6 +194,7 @@ export type ListeningSectionPrototypeProps = {
   copy?: ListeningSectionCopy;
   mockTestContext?: MockTestPlayerContext;
   savedDraft?: MockSectionDraft | null;
+  startFresh?: boolean;
 };
 
 export function ListeningSectionPrototype({
@@ -202,6 +203,7 @@ export function ListeningSectionPrototype({
   copy = listeningSectionCopy,
   mockTestContext,
   savedDraft = null,
+  startFresh = false,
 }: ListeningSectionPrototypeProps) {
   const screens = useMemo(() => buildListeningSectionFlow(content), [content]);
   const totalQuestions = useMemo(
@@ -209,16 +211,19 @@ export function ListeningSectionPrototype({
     [content],
   );
 
-  if (typeof window !== "undefined" && savedDraft?.timer) {
+  if (typeof window !== "undefined" && !startFresh && savedDraft?.timer) {
     seedExamTimerResume(savedDraft.timer);
   }
 
-  const [screenIndex, setScreenIndex] = useState(savedDraft?.screenIndex ?? 0);
+  const [screenIndex, setScreenIndex] = useState(
+    startFresh ? 0 : (savedDraft?.screenIndex ?? 0),
+  );
   const [answers, setAnswers] = useState<ListeningSectionAnswerMap>(
-    savedDraft?.answers ?? {},
+    startFresh ? {} : (savedDraft?.answers ?? {}),
   );
   const [marking, setMarking] = useState<MarkingState>({ status: "idle" });
   const [fullMockHandoff, setFullMockHandoff] = useState(false);
+  const [fullMockScoreSaved, setFullMockScoreSaved] = useState(false);
 
   const saveStatus = useMockSectionDraft(
     mockDraftStorageKey(mockTestContext, "listening"),
@@ -239,6 +244,7 @@ export function ListeningSectionPrototype({
     {
       serverDraft: savedDraft,
       run: mockRunIdentity(mockTestContext, "listening"),
+      startFresh,
     },
   );
 
@@ -311,6 +317,7 @@ export function ListeningSectionPrototype({
       label: "Listening",
       detail: `${marking.marked.summary.correctCount ?? 0}/${marking.marked.summary.totalQuestions} correct`,
     });
+    setFullMockScoreSaved(true);
   }, [fullMockHandoff, marking]);
 
   useEffect(() => {
@@ -320,7 +327,7 @@ export function ListeningSectionPrototype({
 
     recordedResult.current = true;
     const summary = marking.marked.summary;
-    void recordMockSectionResultAction({
+    void recordMockSectionResult({
       ...mockRunIdentity(mockTestContext, "listening"),
       screenIndex,
       summary: {
@@ -483,9 +490,8 @@ export function ListeningSectionPrototype({
           }
           formatLabel={part.formatLabel}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={partScreen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={showBack}
@@ -829,6 +835,12 @@ export function ListeningSectionPrototype({
   // a part, so it carries the section title and the section meta line.
   const renderCurrentScreen = () => {
     if (fullMockHandoff && mockTestContext?.nextSection) {
+      if (!fullMockScoreSaved) {
+        return renderMarkingScreen(
+          formatListeningSectionMeta(screenIndex + 1, totalScreens),
+        );
+      }
+
       return (
         <MockTestSectionPrepScreen
           title={content.title}
@@ -858,9 +870,8 @@ export function ListeningSectionPrototype({
         <ListeningSectionInstructionScreen
           content={content.instructionScreen}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={screen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={exitBack.showBack || showBack}

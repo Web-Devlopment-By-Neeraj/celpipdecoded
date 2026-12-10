@@ -9,6 +9,7 @@ import { mockTest1ReadingSection } from "@/features/exam-engine/mock-tests/mock-
 import { markReadingSection } from "./actions";
 import {
   buildMockTestPlayerContext,
+  parseFreshStart,
   parseMockTestFlowMode,
 } from "@/features/mock-tests/mock-test-flow";
 import { loadOpenMockDraft } from "@/features/mock-tests/mock-run-store";
@@ -104,12 +105,15 @@ export default async function MockTest1ReadingSectionPage({
   const learnerContent = withoutReadingSectionAnswerKeys(
     mockTest1ReadingSection,
   );
-  const savedDraft = await loadOpenMockDraft(
-    user.id,
-    "mock-test-1",
-    mockTestContext.flow,
-    "reading",
-  );
+  const startFresh = parseFreshStart(params);
+  const savedDraft = startFresh
+    ? null
+    : await loadOpenMockDraft(
+        user.id,
+        "mock-test-1",
+        mockTestContext.flow,
+        "reading",
+      );
 
   return (
     <ExamModeViewport label={readingSectionCopy.examRegionLabel}>
@@ -118,6 +122,7 @@ export default async function MockTest1ReadingSectionPage({
         markAnswers={markReadingSection}
         mockTestContext={mockTestContext}
         savedDraft={savedDraft}
+        startFresh={startFresh}
       />
     </ExamModeViewport>
   );

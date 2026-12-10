@@ -1,3 +1,4 @@
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   authorLabelFromEmail,
@@ -46,7 +47,7 @@ describe("course lessons", () => {
     expect(compareLessonFileNames("10. Later.mp4", "2. Early.mp4")).toBeGreaterThan(0);
     const root = "/library/english";
     expect(resolveInsideRoot(root, "..", "secrets.mp4")).toBeNull();
-    expect(resolveInsideRoot(root, "1. Lesson.mp4")).toBe(`${root}/1. Lesson.mp4`);
+    expect(resolveInsideRoot(root, "1. Lesson.mp4")).toBe(path.resolve(root, "1. Lesson.mp4"));
   });
 });
 

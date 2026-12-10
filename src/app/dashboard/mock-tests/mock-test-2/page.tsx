@@ -23,6 +23,7 @@ export default async function MockTest2Page({
       fallbackMockNumber={2}
       section={first(params.section)}
       flow={first(params.flow)}
+      fresh={first(params.fresh)}
     />
   );
 }

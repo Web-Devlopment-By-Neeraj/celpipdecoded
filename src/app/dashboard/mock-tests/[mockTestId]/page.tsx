@@ -44,6 +44,7 @@ export default async function PlaceholderMockTestPage({
       fallbackMockNumber={fallbackMockNumber}
       section={first(query.section)}
       flow={first(query.flow)}
+      fresh={first(query.fresh)}
     />
   );
 }

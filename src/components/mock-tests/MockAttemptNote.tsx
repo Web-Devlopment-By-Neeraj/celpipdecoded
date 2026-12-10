@@ -6,6 +6,7 @@ import {
   sectionLabel,
   type MockRunView,
 } from "@/features/mock-tests/mock-run";
+import { mockHubProgress } from "@/features/mock-tests/mock-hub-progress";
 
 export function MockAttemptNote({
   runs,
@@ -14,9 +15,8 @@ export function MockAttemptNote({
   runs: MockRunView[];
   slug: string;
 }) {
-  const mine = runs.filter((run) => run.slug === slug);
-  const open = mine.find((run) => run.status === "in_progress");
-  const done = mine.find((run) => run.status === "submitted");
+  const open = mockHubProgress(runs, slug).openRun;
+  const done = runs.find((run) => run.slug === slug && run.status === "submitted");
 
   if (!open && !done) return null;
 

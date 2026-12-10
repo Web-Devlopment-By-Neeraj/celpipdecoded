@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { saveMockSectionAction } from "@/app/dashboard/mock-tests/run-actions";
+import {
+  recordMockSectionResultAction,
+  saveMockSectionAction,
+} from "@/app/dashboard/mock-tests/run-actions";
 import { readExamTimerSample } from "@/features/exam-engine/exam-timer-resume";
 import type { MockRunMode, MockSectionDraft } from "./mock-run";
 import { mockSlugFromHub } from "./mock-run";
@@ -47,6 +50,33 @@ export function writeMockDraft(key: string, value: unknown): void {
   }
 }
 
+function clearMockDraft(key: string): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Same as writeMockDraft.
+  }
+}
+
+type MockRunIdentity = { slug: string; mode: MockRunMode; section: string };
+
+// Sections submitted in this page session. Their review screens must not
+// save a new open draft, or the finished section would show as resumable.
+const submittedRuns = new Set<string>();
+
+function runKey(run: MockRunIdentity): string {
+  return `${run.slug}:${run.mode}:${run.section}`;
+}
+
+export function recordMockSectionResult(
+  input: Parameters<typeof recordMockSectionResultAction>[0],
+) {
+  submittedRuns.add(runKey(input));
+  return recordMockSectionResultAction(input);
+}
+
 export function mockRunIdentity(
   context: MockTestPlayerContext | undefined,
   section: string,
@@ -65,6 +95,7 @@ export function useMockSectionDraft<T>(
   options?: {
     serverDraft?: T | null;
     run?: { slug: string; mode: MockRunMode; section: string } | null;
+    startFresh?: boolean;
   },
 ): string | null {
   const [status, setStatus] = useState<string | null>(null);
@@ -72,14 +103,26 @@ export function useMockSectionDraft<T>(
   const skipFirstWrite = useRef(true);
   const serverDraft = options?.serverDraft ?? null;
   const run = options?.run ?? null;
+  const startFresh = options?.startFresh ?? false;
   const serialized = JSON.stringify(value);
+  const runId = run ? runKey(run) : null;
+
+  // A newly mounted player is a new attempt.
+  useEffect(() => {
+    if (runId) submittedRuns.delete(runId);
+  }, [runId]);
 
   useEffect(() => {
     restoreRef.current = restore;
 
+    if (runId && submittedRuns.has(runId)) {
+      clearMockDraft(key);
+      return;
+    }
+
     if (skipFirstWrite.current) {
       skipFirstWrite.current = false;
-      if (!serverDraft) {
+      if (!startFresh && !serverDraft) {
         const saved = readMockDraft<T>(key);
         if (saved) {
           restoreRef.current(saved);
@@ -93,6 +136,7 @@ export function useMockSectionDraft<T>(
     if (!run) return;
 
     const timer = window.setTimeout(() => {
+      if (submittedRuns.has(runKey(run))) return;
       setStatus("Saving…");
       const draft = value as MockSectionDraft;
       const clock = readExamTimerSample();
@@ -115,7 +159,7 @@ export function useMockSectionDraft<T>(
     return () => window.clearTimeout(timer);
     // serialized is the change signal. value matches it on that render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, serialized, serverDraft, run?.slug, run?.mode, run?.section]);
+  }, [key, serialized, serverDraft, startFresh, run?.slug, run?.mode, run?.section]);
 
   return status;
 }

@@ -90,6 +90,7 @@ export function ExamInstructionScreen({
   timerValue,
   timerState,
   timers,
+  timerSlot,
   showNext = true,
   nextLabel,
   nextHref,
@@ -114,6 +115,7 @@ export function ExamInstructionScreen({
       timerValue={timerValue}
       timerState={timerState}
       timers={timers}
+      timerSlot={timerSlot}
       showNext={showNext}
       nextLabel={nextLabel}
       nextHref={nextHref}

@@ -8,6 +8,7 @@ import { mockTest1WritingSection } from "@/features/exam-engine/mock-tests/mock-
 import { evaluateWritingMockTest } from "./actions";
 import {
   buildMockTestPlayerContext,
+  parseFreshStart,
   parseMockTestFlowMode,
 } from "@/features/mock-tests/mock-test-flow";
 import { loadOpenMockDraft } from "@/features/mock-tests/mock-run-store";
@@ -97,12 +98,15 @@ export default async function MockTest1WritingSectionPage({
   // withoutWritingAnswerKeys step to match the Reading route's, because a
   // Writing task has no answer key: nothing in this content object is
   // something a learner could be given an unfair advantage by reading.
-  const savedDraft = await loadOpenMockDraft(
-    user.id,
-    "mock-test-1",
-    mockTestContext.flow,
-    "writing",
-  );
+  const startFresh = parseFreshStart(params);
+  const savedDraft = startFresh
+    ? null
+    : await loadOpenMockDraft(
+        user.id,
+        "mock-test-1",
+        mockTestContext.flow,
+        "writing",
+      );
 
   return (
     <ExamModeViewport label={writingMockCopy.examRegionLabel}>
@@ -115,6 +119,7 @@ export default async function MockTest1WritingSectionPage({
         evaluateResponses={evaluateWritingMockTest}
         mockTestContext={mockTestContext}
         savedDraft={savedDraft}
+        startFresh={startFresh}
       />
     </ExamModeViewport>
   );

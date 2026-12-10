@@ -7,6 +7,7 @@ import { speakingMockCopy } from "@/features/exam-engine/speaking-mock-copy";
 import { mockTest1SpeakingSection } from "@/features/exam-engine/mock-tests/mock-test-1/speaking-section";
 import {
   buildMockTestPlayerContext,
+  parseFreshStart,
   parseMockTestFlowMode,
 } from "@/features/mock-tests/mock-test-flow";
 import { loadOpenMockDraft } from "@/features/mock-tests/mock-run-store";
@@ -113,12 +114,15 @@ export default async function MockTest1SpeakingSectionPage({
   // step to match the Reading route's, because a Speaking task has no
   // answer key: nothing in this content object is something a learner
   // could be given an unfair advantage by reading.
-  const savedDraft = await loadOpenMockDraft(
-    user.id,
-    "mock-test-1",
-    mockTestContext.flow,
-    "speaking",
-  );
+  const startFresh = parseFreshStart(params);
+  const savedDraft = startFresh
+    ? null
+    : await loadOpenMockDraft(
+        user.id,
+        "mock-test-1",
+        mockTestContext.flow,
+        "speaking",
+      );
 
   return (
     <ExamModeViewport label={speakingMockCopy.examRegionLabel}>
@@ -126,6 +130,7 @@ export default async function MockTest1SpeakingSectionPage({
         content={mockTest1SpeakingSection}
         mockTestContext={mockTestContext}
         savedDraft={savedDraft}
+        startFresh={startFresh}
       />
     </ExamModeViewport>
   );

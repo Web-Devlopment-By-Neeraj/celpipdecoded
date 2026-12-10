@@ -49,11 +49,11 @@ import {
 } from "@/features/mock-tests/mock-test-flow";
 import { mockTestExitBackProps } from "@/features/mock-tests/mock-test-player-ui";
 import { seedExamTimerResume } from "@/features/exam-engine/exam-timer-resume";
-import { recordMockSectionResultAction } from "@/app/dashboard/mock-tests/run-actions";
 import { MockSaveStatusProvider } from "../player/MockSaveStatusBadge";
 import {
   mockDraftStorageKey,
   mockRunIdentity,
+  recordMockSectionResult,
   useMockSectionDraft,
 } from "@/features/mock-tests/mock-draft";
 import type { MockSectionDraft } from "@/features/mock-tests/mock-run";
@@ -182,6 +182,7 @@ export type WritingSectionPrototypeProps = {
   dashboardHref?: string;
   mockTestContext?: MockTestPlayerContext;
   savedDraft?: MockSectionDraft | null;
+  startFresh?: boolean;
 };
 
 export function WritingSectionPrototype({
@@ -191,21 +192,24 @@ export function WritingSectionPrototype({
   dashboardHref,
   mockTestContext,
   savedDraft = null,
+  startFresh = false,
 }: WritingSectionPrototypeProps) {
   const leaveHref = mockTestContext?.exitHref ?? dashboardHref ?? "/dashboard";
   const leaveLabel = mockTestContext ? "Back to mock test" : undefined;
   const screens = useMemo(() => buildWritingSectionFlow(content), [content]);
 
-  if (typeof window !== "undefined" && savedDraft?.timer) {
+  if (typeof window !== "undefined" && !startFresh && savedDraft?.timer) {
     seedExamTimerResume(savedDraft.timer);
   }
 
-  const [screenIndex, setScreenIndex] = useState(savedDraft?.screenIndex ?? 0);
+  const [screenIndex, setScreenIndex] = useState(
+    startFresh ? 0 : (savedDraft?.screenIndex ?? 0),
+  );
   const [responses, setResponses] = useState<WritingResponseMap>(
-    savedDraft?.responses ?? {},
+    startFresh ? {} : (savedDraft?.responses ?? {}),
   );
   const [choices, setChoices] = useState<WritingChoiceMap>(
-    (savedDraft?.choices as WritingChoiceMap | undefined) ?? {},
+    startFresh ? {} : ((savedDraft?.choices as WritingChoiceMap | undefined) ?? {}),
   );
   const [review, setReview] = useState<ReviewState>({ status: "idle" });
   const [sectionBridgeOpen, setSectionBridgeOpen] = useState(false);
@@ -233,6 +237,7 @@ export function WritingSectionPrototype({
     {
       serverDraft: savedDraft,
       run: mockRunIdentity(mockTestContext, "writing"),
+      startFresh,
     },
   );
 
@@ -250,7 +255,7 @@ export function WritingSectionPrototype({
 
     recordedResult.current = true;
     const summary = summarizeWritingSection(content, responses, choices);
-    void recordMockSectionResultAction({
+    void recordMockSectionResult({
       ...mockRunIdentity(mockTestContext, "writing"),
       screenIndex,
       summary: {
@@ -298,23 +303,6 @@ export function WritingSectionPrototype({
       screenIndex,
       mockTestContext?.flow,
     );
-
-    if (
-      mockTestContext?.flow === "full" &&
-      mockTestContext.nextSection &&
-      screens[nextIndex]?.kind === "section-complete"
-    ) {
-      const summary = summarizeWritingSection(content, responses, choices);
-      appendMockTestFullSectionResult({
-        label: "Writing",
-        detail: summary
-          .map((task) => `${task.taskLabel}: ${task.wordCount} words`)
-          .join(" · "),
-      });
-      dismissTimeUp();
-      setSectionBridgeOpen(true);
-      return;
-    }
 
     dismissTimeUp();
     setScreenIndex(nextIndex);
@@ -424,9 +412,15 @@ export function WritingSectionPrototype({
 
   const openFullMockBridge = () => {
     const summary = summarizeWritingSection(content, responses, choices);
+    const counts = summary
+      .map((task) => `${task.taskLabel}: ${task.wordCount} words`)
+      .join(" · ");
     appendMockTestFullSectionResult({
       label: "Writing",
-      detail: summary.map((task) => `${task.taskLabel}: ${task.wordCount} words`).join(" · "),
+      detail:
+        review.status === "ready"
+          ? `${review.evaluation.overallEstimatedLevel} · ${counts}`
+          : counts,
     });
     setSectionBridgeOpen(true);
   };
@@ -561,9 +555,8 @@ export function WritingSectionPrototype({
           content={content}
           copy={copy}
           metaText={metaText}
-          onTimeExpire={
-            mockTestContext?.flow === "full" ? goNext : showTimeUp
-          }
+          timerScreenKey={screen.id}
+          onTimeExpire={goNext}
           onNext={goNext}
           onBack={goBack}
           showBack={exitBack.showBack || showBack}
@@ -667,6 +660,11 @@ export function WritingSectionPrototype({
               : MOCK_TEST_1_SECTION_PATHS.speaking
           }
           continueLabel="Continue to Speaking"
+          onContinue={
+            mockTestContext?.flow === "full" && mockTestContext.nextSection
+              ? openFullMockBridge
+              : undefined
+          }
           metaText={metaText}
           onBack={goBack}
           showBack={showBack}

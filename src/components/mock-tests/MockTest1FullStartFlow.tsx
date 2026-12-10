@@ -8,6 +8,7 @@ import { INSTRUCTIONAL_VIDEO_PRELOAD } from "@/features/media/cloudinary-video";
 import {
   clearMockTestFullResults,
   sectionPath,
+  withFreshStart,
 } from "@/features/mock-tests/mock-test-flow";
 import { MOCK_TEST_1_HUB_PATH } from "@/features/mock-tests/mock-test-1-routes";
 
@@ -18,7 +19,7 @@ export function MockTest1FullStartFlow() {
 
   function startFullRun() {
     clearMockTestFullResults();
-    router.push(sectionPath("listening", "full"));
+    router.push(withFreshStart(sectionPath("listening", "full")));
   }
 
   return (
