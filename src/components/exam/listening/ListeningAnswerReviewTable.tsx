@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { ReviewFilterBar, type ReviewAnswerFilter } from "../review/ReviewFilterBar";
 import { cx } from "@/features/design/design-tokens";
 import {
   examReview,
@@ -45,7 +49,21 @@ export function ListeningAnswerReviewTable({
   rows,
   copy = listeningReviewCopy,
 }: ListeningAnswerReviewTableProps) {
+  const [filter, setFilter] = useState<ReviewAnswerFilter>("all");
+  const visible = rows.filter((row) => {
+    if (filter === "unanswered") return row.status === "unanswered";
+    if (filter === "incorrect") {
+      return row.status === "incorrect" || row.status === "unanswered";
+    }
+    return true;
+  });
+
   return (
+    <div className="space-y-4">
+      <ReviewFilterBar value={filter} onChange={setFilter} />
+      {visible.length === 0 ? (
+        <p className="text-sm leading-6 text-ink/70">Nothing in this filter.</p>
+      ) : (
     <div className={examReview.wrap}>
       <table className={examReview.table}>
         <caption className={examReview.caption}>{copy.tableCaption}</caption>
@@ -68,11 +86,11 @@ export function ListeningAnswerReviewTable({
         </thead>
 
         <tbody>
-          {rows.map((row) => {
+          {visible.map((row) => {
             const hasCorrectAnswer = Boolean(row.correctOptionText);
 
             return (
-              <tr key={row.questionId} className={examReview.row}>
+              <tr id={`listening-${row.questionId}`} key={row.questionId} className={examReview.row}>
                 <th scope="row" className={examReview.numberCell}>
                   {row.label}
 
@@ -124,6 +142,8 @@ export function ListeningAnswerReviewTable({
           })}
         </tbody>
       </table>
+    </div>
+      )}
     </div>
   );
 }

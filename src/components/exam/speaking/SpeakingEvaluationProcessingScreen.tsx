@@ -16,13 +16,13 @@ import type { SpeakingMockCopy } from "@/features/exam-engine/speaking-mock-copy
 // recordings they have already cleared, and on Speaking that restart
 // also revokes the object URLs the review is about to be shown beside.
 //
-// There is no progress bar and no percentage, and no count of how many
-// tasks have been transcribed so far. Nothing on this screen knows any
-// of that: the transcriptions run together on the server inside one
-// request, and a bar that fills at a made up rate is a lie told slowly.
-// It says instead that this takes longer than a written review, that the
-// recordings are still here, and roughly how long to expect, which are
-// the three things a waiting learner actually wants to know.
+// A spinning status line cycles through short steps so the learner can
+// see that work is happening. There is no percentage and no count of how
+// many tasks have been transcribed: the transcriptions run together on
+// the server inside one request, and a bar that fills at a made up rate
+// would be a lie. The copy still says this takes longer than a written
+// review, that the recordings are still here, and roughly how long to
+// expect.
 //
 // Back stays available. A learner is never trapped on this screen: going
 // back returns them to Task 8 with every recording still playable, and
@@ -71,6 +71,13 @@ export function SpeakingEvaluationProcessingScreen({
           <ExamInstructionRow
             heading={copy.reviewProcessingHeading}
             text={copy.reviewProcessingText}
+          />
+          <ExamReviewProgress
+            steps={[
+              "Transcribing your recordings...",
+              "Checking against CELPIP standards...",
+              "Writing your feedback...",
+            ]}
           />
         </div>
 

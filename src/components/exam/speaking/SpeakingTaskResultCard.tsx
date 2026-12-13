@@ -89,7 +89,7 @@ export function SpeakingTaskResultCard({
         : copy.reviewInsufficientText;
 
   return (
-    <article className={examSpeakingReview.card}>
+    <article id={`speaking-${result.taskId}`} className={examSpeakingReview.card}>
       <div className={examSpeakingReview.cardHeader}>
         <h3 className={examSpeakingReview.cardTitle}>{result.taskTitle}</h3>
 

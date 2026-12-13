@@ -36,6 +36,7 @@ export type WritingAiReviewButtonProps = {
   // True when neither task has any writing in it, which changes the hint
   // under the button and nothing else.
   bothResponsesEmpty?: boolean;
+  submitLabel?: string;
   copy?: WritingMockCopy;
   className?: string;
 };
@@ -44,6 +45,7 @@ export function WritingAiReviewButton({
   onSubmit,
   pending = false,
   bothResponsesEmpty = false,
+  submitLabel,
   copy = writingMockCopy,
   className,
 }: WritingAiReviewButtonProps) {
@@ -57,7 +59,9 @@ export function WritingAiReviewButton({
           disabled={pending}
           uppercase={false}
         >
-          {pending ? copy.reviewSubmitPendingLabel : copy.reviewSubmitLabel}
+          {pending
+            ? copy.reviewSubmitPendingLabel
+            : (submitLabel ?? copy.reviewSubmitLabel)}
         </ExamButton>
       </div>
 

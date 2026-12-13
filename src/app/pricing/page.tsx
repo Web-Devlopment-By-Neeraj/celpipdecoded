@@ -27,9 +27,9 @@ export default async function PricingPage({
             Choose how you practice
           </h1>
           <p className="mt-4 text-base leading-7 text-ink/70">
-            Every plan uses secure card checkout in Canadian dollars. Access
-            unlocks after payment confirms. AI feedback is a practice estimate,
-            not an official CELPIP score.
+            Start free, or choose Test Sprint, the Decoded Course, a live
+            batch, or time with Amar. Prices are in Canadian dollars. AI
+            feedback is a practice estimate, not an official CELPIP score.
           </p>
         </div>
 

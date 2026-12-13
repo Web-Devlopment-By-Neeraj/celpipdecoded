@@ -264,6 +264,8 @@ export function WritingSectionPrototype({
           .map((task) => `${task.taskLabel}: ${task.wordCount} words`)
           .join(" · "),
       },
+    }).then((result) => {
+      if (!result.ok) recordedResult.current = false;
     });
   }, [screen?.kind, mockTestContext, screenIndex, content, responses, choices]);
 
@@ -686,14 +688,31 @@ export function WritingSectionPrototype({
         }
         continueLabel="Continue to Speaking"
         onRestart={restart}
-        // The review block is drawn only where an action was passed, so
-        // a run with no server behind it shows no control that cannot
-        // work.
+        // Full timed mock: Submit for AI review queues the writing and
+        // moves straight to Speaking. Feedback for every section is shown
+        // together at the end of the full run, not after Writing alone.
+        // One-section practice still runs the review on this screen.
         onRequestReview={
-          evaluateResponses ? () => void requestReview() : undefined
+          evaluateResponses
+            ? mockTestContext?.flow === "full" && mockTestContext.nextSection
+              ? openFullMockBridge
+              : () => void requestReview()
+            : undefined
+        }
+        reviewIntro={
+          mockTestContext?.flow === "full" && mockTestContext.nextSection
+            ? "Your writing is saved. Continue to Speaking now. AI feedback for Writing and Speaking is shown together when you finish the full mock test."
+            : undefined
+        }
+        reviewSubmitLabel={
+          mockTestContext?.flow === "full" && mockTestContext.nextSection
+            ? "Submit and continue to Speaking"
+            : undefined
         }
         onFinishSection={
-          mockTestContext?.flow === "full" && mockTestContext.nextSection
+          mockTestContext?.flow === "full" &&
+          mockTestContext.nextSection &&
+          !evaluateResponses
             ? openFullMockBridge
             : undefined
         }

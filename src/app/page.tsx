@@ -2,14 +2,22 @@ import { LandingHeader } from "@/components/landing/LandingHeader";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ProgramHeroSection } from "@/components/landing/ProgramHeroSection";
 import { ResultsSection } from "@/components/landing/ResultsSection";
-import { IncludedSection } from "@/components/landing/IncludedSection";
 import { LiveClassesSection } from "@/components/landing/LiveClassesSection";
-import { AiPracticeSection } from "@/components/landing/AiPracticeSection";
-import { CollegeMomentsSection } from "@/components/landing/CollegeMomentsSection";
 import { ProgramOptionsSection } from "@/components/landing/ProgramOptionsSection";
 import { EarlyAccessForm } from "@/components/landing/EarlyAccessForm";
 import { Footer } from "@/components/landing/Footer";
 import { LeaveOfferDialog } from "@/components/landing/LeaveOfferDialog";
+import {
+  CourseBand,
+  FaqSection,
+  FinalCta,
+  FreeToolsBand,
+  MeetBand,
+  MethodSection,
+  PlanQuizSection,
+  ScoreGoalSection,
+  WhatYouGetSection,
+} from "@/components/landing/HomeStorySections";
 
 export default async function Home() {
   const supabase = await createSupabaseServerClient();
@@ -23,13 +31,19 @@ export default async function Home() {
       <LandingHeader signedIn={signedIn} />
       <main className="flex-1">
         <ProgramHeroSection signedIn={signedIn} />
-        <ResultsSection />
-        <IncludedSection />
-        <LiveClassesSection />
-        <AiPracticeSection />
-        <CollegeMomentsSection />
+        <ScoreGoalSection />
+        <MethodSection />
+        <WhatYouGetSection />
+        <CourseBand />
+        <FreeToolsBand />
+        <MeetBand />
+        <PlanQuizSection />
         <ProgramOptionsSection />
+        <LiveClassesSection />
+        <ResultsSection />
+        <FaqSection />
         <EarlyAccessForm />
+        <FinalCta />
       </main>
       <Footer />
       <LeaveOfferDialog />

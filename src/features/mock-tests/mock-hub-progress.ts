@@ -30,8 +30,16 @@ export type MockHubProgress = {
 };
 
 function shortScore(detail: string | undefined): string | null {
-  const match = detail ? /(\d+)\s*\/\s*(\d+)/.exec(detail) : null;
-  return match ? `${match[1]}/${match[2]}` : null;
+  if (!detail) return null;
+  const fraction = /(\d+)\s*\/\s*(\d+)/.exec(detail);
+  if (fraction) return `${fraction[1]}/${fraction[2]}`;
+  // A writing or speaking summary can lead with the estimated level
+  // ("9 · 180 words") when there is no correct-count fraction.
+  const level = /^(?:CLB\s+|Level\s+)?(\d{1,2})\b/i.exec(detail.trim());
+  if (!level) return null;
+  const value = Number(level[1]);
+  if (value < 1 || value > 12) return null;
+  return level[1];
 }
 
 export function mockHubProgress(
@@ -92,5 +100,10 @@ export function formatRunDate(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-CA", { day: "numeric", month: "short" });
+  // Fixed timezone so the server HTML and the browser agree.
+  return date.toLocaleDateString("en-CA", {
+    day: "numeric",
+    month: "short",
+    timeZone: "America/Toronto",
+  });
 }

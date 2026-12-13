@@ -5,7 +5,7 @@
 export const SETTINGS = {
   "eval.free_total": {
     type: "number",
-    default: 3,
+    default: 2,
     description: "Lifetime writing and speaking evaluations on a free account.",
   },
   "eval.daily": {

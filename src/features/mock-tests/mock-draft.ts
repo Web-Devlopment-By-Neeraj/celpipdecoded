@@ -6,6 +6,7 @@ import {
   saveMockSectionAction,
 } from "@/app/dashboard/mock-tests/run-actions";
 import { readExamTimerSample } from "@/features/exam-engine/exam-timer-resume";
+import { saveBrowserMockResult } from "./browser-mock-runs";
 import type { MockRunMode, MockSectionDraft } from "./mock-run";
 import { mockSlugFromHub } from "./mock-run";
 import type { MockTestPlayerContext } from "./mock-test-flow";
@@ -70,11 +71,23 @@ function runKey(run: MockRunIdentity): string {
   return `${run.slug}:${run.mode}:${run.section}`;
 }
 
-export function recordMockSectionResult(
+export async function recordMockSectionResult(
   input: Parameters<typeof recordMockSectionResultAction>[0],
 ) {
-  submittedRuns.add(runKey(input));
-  return recordMockSectionResultAction(input);
+  // Keep the score in this browser even when the account row cannot be
+  // written. The hub reads this copy on the mock test cards.
+  saveBrowserMockResult({
+    slug: input.slug,
+    mode: input.mode,
+    section: input.section,
+    screenIndex: input.screenIndex,
+    summary: input.summary,
+  });
+  const result = await recordMockSectionResultAction(input);
+  if (result.ok) {
+    submittedRuns.add(runKey(input));
+  }
+  return result;
 }
 
 export function mockRunIdentity(

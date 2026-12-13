@@ -14,24 +14,30 @@ const columns = [
   {
     title: "Prepare",
     links: [
-      { label: "Results", href: "/results" },
-      { label: "AI practice", href: "/#ai-practice" },
-      { label: "Course", href: "/courses" },
+      { label: "Mock tests", href: "/mock-tests" },
+      { label: "Courses", href: "/courses" },
+      { label: "Live classes", href: "/live-classes" },
       { label: "Pricing", href: "/pricing" },
+      { label: "Results", href: "/results" },
     ],
   },
   {
-    title: "Tools",
+    title: "Free tools",
     links: [
       { label: "CRS calculator", href: "/crs" },
+      { label: "Which module costs you points", href: "/diagnostic" },
       { label: "Express Entry draws", href: "/draws" },
+      { label: "Free PDFs", href: "/pdfs" },
     ],
   },
   {
     title: "Support",
     links: [
       { label: "Ask Amar", href: "/ask" },
-      { label: "Book", href: "/book" },
+      { label: "Meet Amar", href: "/meet" },
+      { label: "Which plan fits me?", href: "/quiz" },
+      { label: "FAQ", href: "/faq" },
+      { label: "WhatsApp", href: "/whatsapp" },
     ],
   },
   {
@@ -60,7 +66,7 @@ export function Footer() {
               <CelpipDecodedLogo tone="reversed" size="lg" showPromiseBelow />
             </Link>
             <p className="max-w-sm text-sm font-medium leading-6 text-cream/75">
-              {brandCopy.communityLine}
+              I maxed CELPIP for my PR - now I help you do the same.
             </p>
           </div>
 

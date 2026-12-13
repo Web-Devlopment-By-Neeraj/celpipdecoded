@@ -41,12 +41,12 @@ export function AppSideNav() {
       <div className="sticky top-0 flex h-screen flex-col gap-5 px-4 pb-6">
         {/* Same height as the top bar (AppTopNav, h-16 at lg), so the logo
             shares its centre line with the bar beside it. */}
-        <div className="flex h-16 shrink-0 items-center">
+        <div className="flex min-h-16 shrink-0 items-center py-3">
           <Link
             href="/dashboard"
             className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-mint"
           >
-            <CelpipDecodedLogo tone="reversed" size="md" />
+            <CelpipDecodedLogo tone="reversed" size="md" showPromiseBelow />
           </Link>
         </div>
 

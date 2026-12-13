@@ -18,13 +18,18 @@ import { PublicMobileTabBar } from "./PublicMobileTabBar";
 // inBar: shown in the desktop bar. The rest stay in the menu and the
 // footer, so the bar never wraps.
 const navLinks = [
-  { label: "The method", href: "/#program", inBar: true },
+  { label: "Mock tests", href: "/mock-tests", inBar: true },
+  { label: "Courses", href: "/courses", inBar: true },
+  { label: "Live classes", href: "/live-classes", inBar: true },
   { label: "Results", href: "/results", inBar: true },
-  { label: "AI practice", href: "/#ai-practice", inBar: false },
-  { label: "Live classes", href: "/#live-classes", inBar: true },
-  { label: "CRS calculator", href: "/crs", inBar: true },
-  { label: "Draws", href: "/draws", inBar: false },
   { label: "Pricing", href: "/pricing", inBar: true },
+];
+
+const toolLinks = [
+  { label: "CRS calculator", href: "/crs" },
+  { label: "Which module costs you points", href: "/diagnostic" },
+  { label: "Express Entry draws", href: "/draws" },
+  { label: "Free PDFs", href: "/pdfs" },
 ];
 
 const iconButton =
@@ -100,6 +105,22 @@ export function LandingHeader({ signedIn = false }: { signedIn?: boolean }) {
                 </Link>
               );
             })}
+            <details className="relative">
+              <summary className="cursor-pointer list-none whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/70 hover:bg-academy-navy-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+                Free tools
+              </summary>
+              <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-ink/10">
+                {toolLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="block rounded-xl px-3 py-2 text-sm font-medium text-ink/80 hover:bg-academy-navy-soft"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -167,6 +188,21 @@ export function LandingHeader({ signedIn = false }: { signedIn?: boolean }) {
           >
             <ul className="flex flex-col">
               {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={closeMenu}
+                    className="flex min-h-12 items-center justify-between border-b border-ink/10 py-3 text-base font-medium text-ink/85 transition-colors hover:text-ink"
+                  >
+                    {link.label}
+                    <span aria-hidden className="text-ink/35">→</span>
+                  </Link>
+                </li>
+              ))}
+              <li className="pt-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
+                Free tools
+              </li>
+              {toolLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}

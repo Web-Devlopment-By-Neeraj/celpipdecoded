@@ -75,6 +75,10 @@ export type WritingSectionCompleteScreenProps = {
   // that would rather keep the learner on the completion screen and show
   // the wait on the button.
   reviewPending?: boolean;
+  // Replaces the AI review intro when the full mock defers feedback until
+  // the end of the test.
+  reviewIntro?: string;
+  reviewSubmitLabel?: string;
   copy?: WritingMockCopy;
   metaText?: string;
   onBack?: () => void;
@@ -93,6 +97,8 @@ export function WritingSectionCompleteScreen({
   onRestart,
   onRequestReview,
   reviewPending = false,
+  reviewIntro,
+  reviewSubmitLabel,
   copy = writingMockCopy,
   metaText,
   onBack,
@@ -198,13 +204,14 @@ export function WritingSectionCompleteScreen({
               </h3>
 
               <p className={examWritingReview.sectionText}>
-                {copy.reviewIntro}
+                {reviewIntro ?? copy.reviewIntro}
               </p>
 
               <WritingAiReviewButton
                 onSubmit={onRequestReview}
                 pending={reviewPending}
                 bothResponsesEmpty={bothResponsesEmpty}
+                submitLabel={reviewSubmitLabel}
                 copy={copy}
               />
             </section>

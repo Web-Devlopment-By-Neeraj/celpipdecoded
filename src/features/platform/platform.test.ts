@@ -44,7 +44,7 @@ describe("time zones", () => {
 describe("settings", () => {
   it("seeds every registry default and audits a change", () => {
     const current = defaultSettings();
-    expect(current["eval.free_total"]).toBe(3);
+    expect(current["eval.free_total"]).toBe(2);
     expect(current["writing.word_min"]).toBe(150);
     const { next, audit } = applySettingChange(current, "eval.daily", 5, "owner", new Date("2026-09-29T00:00:00Z"));
     expect(next["eval.daily"]).toBe(5);

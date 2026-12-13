@@ -1,3 +1,5 @@
+"use client";
+
 import { AppButtonLink } from "@/components/app/AppButtonLink";
 import { AppCard } from "@/components/app/AppCard";
 import { AppProgressBar } from "@/components/app/AppProgressBar";
@@ -24,6 +26,7 @@ import {
   learnerMockPath,
   type LearnerMockTestSummary,
 } from "@/features/mock-tests/published-mock-catalog";
+import { useMergedMockRuns } from "@/features/mock-tests/use-merged-mock-runs";
 
 const FUTURE_SLOTS = { from: 21, to: 30 } as const;
 
@@ -36,7 +39,8 @@ export function MockTestsHub({
   published: LearnerMockTestSummary[];
   runs: MockRunView[];
 }) {
-  const cards = buildHubCards(mocksUnlocked, published, runs);
+  const visibleRuns = useMergedMockRuns(runs);
+  const cards = buildHubCards(mocksUnlocked, published, visibleRuns);
   const counted = cards.filter((card) => card.access !== "future");
   const completed = counted.filter(
     (card) => card.progress.status === "completed",
@@ -44,7 +48,7 @@ export function MockTestsHub({
   const titles = new Map(cards.map((card) => [card.slug, card.title]));
   const openIds = new Set(cards.map((card) => card.progress.openRun?.id));
   const latest =
-    runs.find(
+    visibleRuns.find(
       (run) =>
         titles.has(run.slug) &&
         (run.status === "submitted" || openIds.has(run.id)),

@@ -41,7 +41,7 @@ export function AppTopNav({ userEmail }: { userEmail: string }) {
             focus.ring,
           )}
         >
-          <CelpipDecodedLogo size="sm" />
+          <CelpipDecodedLogo size="sm" showPromiseBelow />
         </Link>
 
         <p
@@ -50,7 +50,7 @@ export function AppTopNav({ userEmail }: { userEmail: string }) {
             text.secondary,
           )}
         >
-          {brandCopy.tagline}
+          {brandCopy.brandPromiseRow}
         </p>
 
         <div className="flex shrink-0 items-center gap-2">

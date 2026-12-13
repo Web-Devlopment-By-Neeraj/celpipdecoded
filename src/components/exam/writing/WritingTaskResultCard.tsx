@@ -66,7 +66,7 @@ export function WritingTaskResultCard({
   const showTarget = targetMin !== undefined && targetMax !== undefined;
 
   return (
-    <article className={examWritingReview.card}>
+    <article id={`writing-${result.taskId}`} className={examWritingReview.card}>
       <div className={examWritingReview.cardHeader}>
         <h3 className={examWritingReview.cardTitle}>{result.taskTitle}</h3>
 

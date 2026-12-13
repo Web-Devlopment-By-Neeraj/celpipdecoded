@@ -101,6 +101,10 @@ export function PrivateSessionBooker({
           <li>4. If that time was already taken, you pick another open time. No second charge.</li>
         </ol>
         <p className={cx("mt-4 text-sm leading-6", text.secondary)}>
+          One hour is $49. Three sessions are $129. This page books a single hour.
+          To book the three-session pack, use Ask Amar.
+        </p>
+        <p className={cx("mt-2 text-sm leading-6", text.secondary)}>
           Times are Eastern. Today and tomorrow stay closed.
         </p>
         {calendarConnected ? null : (

@@ -61,7 +61,7 @@ function AppShellFooter() {
   return (
     <footer className="border-t border-academy-line bg-academy-paper">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-        <CelpipDecodedLogo size="sm" />
+        <CelpipDecodedLogo size="sm" showPromiseBelow />
         <BrandDisclaimer className="mt-3" />
       </div>
     </footer>

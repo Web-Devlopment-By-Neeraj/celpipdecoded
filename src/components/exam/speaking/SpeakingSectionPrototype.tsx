@@ -329,6 +329,8 @@ export function SpeakingSectionPrototype({
         label: "Speaking",
         detail: `${summary.length} tasks finished`,
       },
+    }).then((result) => {
+      if (!result.ok) recordedResult.current = false;
     });
   }, [screen?.kind, mockTestContext, screenIndex, content, responses]);
   const totalScreens = screens.length;
@@ -603,6 +605,8 @@ export function SpeakingSectionPrototype({
             task={task}
             copy={copy}
             metaText={taskMetaText}
+            timerScreenKey={screen.id}
+            onTimeExpire={goNext}
             onNext={goNext}
             onBack={goBack}
             showBack={showBack}

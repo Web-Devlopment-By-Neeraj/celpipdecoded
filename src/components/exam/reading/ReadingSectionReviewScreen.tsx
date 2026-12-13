@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { ReviewFilterBar, type ReviewAnswerFilter } from "../review/ReviewFilterBar";
 import { ExamButton } from "../ExamButton";
 import { ExamInstructionRow } from "../ExamInstructionRow";
 import { ExamShell } from "../ExamShell";
@@ -17,6 +21,7 @@ import {
 } from "@/features/exam-engine/reading-copy";
 import type { ReadingSectionCopy } from "@/features/exam-engine/reading-copy";
 import type { ReadingSectionPartResult } from "@/features/exam-engine/reading-section-types";
+import { resolveReadingReviewStatus } from "@/features/exam-engine/reading-review";
 
 // Full Reading answer review screen (EXAM-24).
 //
@@ -77,7 +82,20 @@ export function ReadingSectionReviewScreen({
   onFinishSection,
   finishSectionLabel = "Move to next section",
 }: ReadingSectionReviewScreenProps) {
-  const hasRows = parts.some((part) => part.rows.length > 0);
+  const [filter, setFilter] = useState<ReviewAnswerFilter>("all");
+  const filteredParts = parts
+    .map((part) => ({
+      ...part,
+      rows: part.rows.filter((row) => {
+        const status = resolveReadingReviewStatus(row);
+        if (filter === "unanswered") return status === "blank";
+        if (filter === "incorrect") return status === "incorrect" || status === "blank";
+        return true;
+      }),
+    }))
+    .filter((part) => part.rows.length > 0);
+  const hasRows = filteredParts.length > 0;
+  const sourceHasRows = parts.some((part) => part.rows.length > 0);
 
   return (
     <ExamShell
@@ -94,6 +112,8 @@ export function ReadingSectionReviewScreen({
           text={copy.reviewSubtitle}
         />
 
+        <ReviewFilterBar value={filter} onChange={setFilter} />
+
         {/* One shared player review panel per part (EXAM-UI-02). The four
             parts used to run into one another as a single unbroken column
             of 38 question cards under four heading rules, which is the
@@ -102,9 +122,9 @@ export function ReadingSectionReviewScreen({
             strip per part gives a reader somewhere to stop. */}
         {hasRows ? (
           <MockTestReviewStack>
-            {parts.map((part) => (
+            {filteredParts.map((part) => (
+              <div key={part.partId} id={part.partId}>
               <MockTestReviewPanel
-                key={part.partId}
                 title={`${part.partLabel} - ${part.partTitle}`}
                 meta={formatReadingSectionGroupCount(part.rows.length)}
               >
@@ -114,10 +134,13 @@ export function ReadingSectionReviewScreen({
                   ))}
                 </ol>
               </MockTestReviewPanel>
+              </div>
             ))}
           </MockTestReviewStack>
         ) : (
-          <p className={examText.muted}>{copy.reviewEmptyText}</p>
+          <p className={examText.muted}>
+            {sourceHasRows ? "Nothing in this filter." : copy.reviewEmptyText}
+          </p>
         )}
 
         {onFinishSection ? (

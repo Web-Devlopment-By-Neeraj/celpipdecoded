@@ -1,4 +1,5 @@
 import { ExamInstructionScreen } from "../ExamInstructionScreen";
+import { ExamInstructionCountdown } from "../timer/ExamInstructionCountdown";
 import {
   formatSpeakingTaskScreenTitle,
   speakingMockCopy,
@@ -9,7 +10,8 @@ import type { SpeakingTaskContent } from "@/features/exam-engine/speaking-mock-t
 // The first of the four Speaking Task 5 screens (SPEAKING-05A).
 //
 // It says what the task is going to ask for, in three parts, and it does
-// nothing else. No clock, no cards, no microphone.
+// nothing else. No cards, no microphone. In a full timed mock it carries
+// the same 30-second instruction window as every other instruction screen.
 //
 // Why it exists. Task 5 is the only task in the section that asks the
 // learner to make a decision before they speak, and until this ticket it
@@ -18,12 +20,8 @@ import type { SpeakingTaskContent } from "@/features/exam-engine/speaking-mock-t
 // problem visible. A learner who walks onto a choice screen with a 60
 // second clock already running has to work out what is being asked while
 // the window they are being asked in drains, and the reference screens
-// deal with that the same way this one does, by spending a screen with no
-// clock on it saying what is about to happen.
-//
-// That is also why it is the one Task 5 screen with no timer. A window on
-// this screen would be a window on reading the rules, which is not one of
-// the three windows the source gives the task.
+// deal with that the same way this one does, by spending a screen saying
+// what is about to happen before the choice clock starts.
 //
 // It is the shared ExamInstructionScreen with the task's own three parts
 // filled in, not a layout of its own, exactly as the section intro screen
@@ -42,6 +40,8 @@ export type SpeakingTaskFiveInstructionsScreenProps = {
   task: SpeakingTaskContent;
   copy?: SpeakingMockCopy;
   metaText?: string;
+  timerScreenKey?: string;
+  onTimeExpire?: () => void;
   onNext?: () => void;
   onBack?: () => void;
   showBack?: boolean;
@@ -51,6 +51,8 @@ export function SpeakingTaskFiveInstructionsScreen({
   task,
   copy = speakingMockCopy,
   metaText,
+  timerScreenKey,
+  onTimeExpire,
   onNext,
   onBack,
   showBack = true,
@@ -74,6 +76,14 @@ export function SpeakingTaskFiveInstructionsScreen({
       instructions={step.steps}
       noticeText={copy.taskFiveInstructionsNotice}
       metaText={metaText}
+      timerSlot={
+        onTimeExpire ? (
+          <ExamInstructionCountdown
+            screenKey={timerScreenKey ?? `${task.taskId}-instructions`}
+            onExpire={onTimeExpire}
+          />
+        ) : undefined
+      }
       onNext={onNext}
       onBack={onBack}
       showBack={showBack}

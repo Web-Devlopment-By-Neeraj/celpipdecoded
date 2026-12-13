@@ -49,6 +49,7 @@ export function ListeningScenarioScreen({
     <ExamShell
       title={title}
       metaText={metaText}
+      timerSlot={timerSlot}
       onNext={onNext}
       onBack={onBack}
       showBack={showBack}

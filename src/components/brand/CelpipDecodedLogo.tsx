@@ -7,9 +7,9 @@ import { BRAND_NAME } from "@/features/brand/brand-copy";
 
 // CELPIP Decoded logo (BRAND-01).
 //
-// The mark from the brand brief: two code brackets with a solved centre
-// dot. The brackets carry the "decoded" idea, the dot is the answer that
-// falls into place once a candidate knows what CELPIP is asking for.
+// The mark from the client lockup: straight brackets inside a rounded
+// navy square, with a mint centre dot. The brackets carry the "decoded"
+// idea, the dot is the answer that falls into place.
 //
 // Drawn as inline SVG and text, so there is no image request, no raster
 // asset to keep in sync, and nothing that can 404 on a demo machine. It
@@ -61,64 +61,50 @@ const gapSizes: Record<CelpipDecodedLogoSize, string> = {
 
 const toneStyles: Record<
   CelpipDecodedLogoTone,
-  { mark: string; frame: string; word: string; accent: string; dot: string }
+  { word: string; accent: string }
 > = {
   light: {
-    mark: "text-brand-ink",
-    frame: "bg-brand-offwhite",
     word: "text-brand-ink",
     accent: "text-brand-teal-deep",
-    dot: "#0e9f6e",
   },
   reversed: {
-    mark: "text-brand-offwhite",
-    frame: "bg-white/10",
     word: "text-brand-offwhite",
     accent: "text-brand-teal",
-    dot: "#5ad3a4",
   },
 };
 
 function LogoMark({
   size,
-  styles,
   ariaHidden,
 }: {
   size: CelpipDecodedLogoSize;
-  styles: (typeof toneStyles)[CelpipDecodedLogoTone];
   ariaHidden?: boolean;
 }) {
   return (
     <span
       aria-hidden={ariaHidden ? true : undefined}
-      className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-xl",
-        markSizes[size],
-        styles.frame,
-        styles.mark,
-      )}
+      className={cx("inline-flex shrink-0", markSizes[size])}
     >
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        className="h-[72%] w-[72%]"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 40 40" className="h-full w-full" aria-hidden="true">
+        <rect
+          x="1"
+          y="1"
+          width="38"
+          height="38"
+          rx="10"
+          fill="#0E2740"
+          stroke="#3D5A80"
+          strokeWidth="1.5"
+        />
         <path
-          d="M11.5 5.5H7.5a2 2 0 0 0-2 2v6.2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v6.8a2 2 0 0 0 2 2h4"
-          stroke="currentColor"
-          strokeWidth="2.6"
+          d="M15 12h-4v16h4M25 12h4v16h-4"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path
-          d="M20.5 5.5h4a2 2 0 0 1 2 2v6.2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v6.8a2 2 0 0 1-2 2h-4"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="16" cy="16" r="3.6" fill={styles.dot} />
+        <circle cx="20" cy="20" r="3.4" fill="#2FCB8E" />
       </svg>
     </span>
   );
@@ -165,7 +151,7 @@ export function CelpipDecodedLogo({
         )}
       >
         <span className="row-span-2 self-center">
-          <LogoMark size={size} styles={styles} ariaHidden />
+          <LogoMark size={size} ariaHidden />
         </span>
         <span className="col-start-2 row-start-1 self-end">
           <LogoWordmark size={size} styles={styles} />
@@ -185,7 +171,7 @@ export function CelpipDecodedLogo({
       aria-label={showWordmark ? undefined : BRAND_NAME}
       role={showWordmark ? undefined : "img"}
     >
-      <LogoMark size={size} styles={styles} ariaHidden={showWordmark} />
+      <LogoMark size={size} ariaHidden={showWordmark} />
       {showWordmark ? <LogoWordmark size={size} styles={styles} /> : null}
     </span>
   );

@@ -302,6 +302,8 @@ export function ReadingSectionPrototype({
         label: "Reading",
         detail: `${summary.correctCount}/${summary.totalQuestions} correct`,
       },
+    }).then((result) => {
+      if (!result.ok) recordedResult.current = false;
     });
   }, [marking, mockTestContext, screenIndex]);
 

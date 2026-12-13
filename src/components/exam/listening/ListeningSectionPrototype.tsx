@@ -334,6 +334,10 @@ export function ListeningSectionPrototype({
         label: "Listening",
         detail: `${summary.correctCount ?? 0}/${summary.totalQuestions} correct`,
       },
+    }).then((result) => {
+      // Allow another attempt if the account save failed, so the mock
+      // tests card still picks up the score after a transient error.
+      if (!result.ok) recordedResult.current = false;
     });
   }, [marking, mockTestContext, screenIndex]);
 
